@@ -1,0 +1,208 @@
+<!-- File: index.html -->
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Neon Pawtlet</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="obs-safe-right">
+  <div class="scanline"></div>
+
+  <div id="app" class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand__icon"><i class="ri-radar-fill"></i></div>
+        <div class="brand__title">NEON PAWTLET</div>
+      </div>
+
+      <div class="stats">
+        <div class="stat" title="Валюта (Лапки)">
+          <i class="ri-copper-coin-fill stat__icon"></i>
+          <strong id="statLapki">0</strong>
+        </div>
+        <div class="stat" title="Рероллы">
+          <i class="ri-refresh-line stat__icon"></i>
+          <strong id="statRerolls">0</strong>
+        </div>
+        <div class="stat" title="Щиты">
+          <i class="ri-shield-flash-fill stat__icon"></i>
+          <strong id="statShields">0</strong>
+        </div>
+        <div class="stat stat--sep"></div>
+        <div class="stat">
+          <span>CLEARED</span>
+          <strong id="statCleared">0</strong>
+        </div>
+        <div class="stat stat--zone">
+          <span id="statZone">ZONE</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="stage">
+        <div class="stage__controls">
+          <button id="btnRoll" class="btn btn--primary"><i class="ri-dice-line"></i> ROLL</button>
+          <button id="btnComplete" class="btn btn--success"><i class="ri-check-double-line"></i> DONE</button>
+          <button id="btnSkip" class="btn btn--warn"><i class="ri-skip-forward-line"></i> SKIP</button>
+          <div class="sep"></div>
+          <button id="btnReroll" class="btn"><i class="ri-shuffle-line"></i> REROLL</button>
+          <button id="btnFocus" class="btn btn--ghost btn--icon" title="Camera Mode"><i class="ri-focus-2-line"></i></button>
+          <button id="btnZoomOut" class="btn btn--ghost btn--icon" title="Zoom Out"><i class="ri-zoom-out-line"></i></button>
+          <button id="btnZoomReset" class="btn btn--ghost btn--icon" title="Reset Zoom"><i class="ri-search-eye-line"></i></button>
+          <button id="btnZoomIn" class="btn btn--ghost btn--icon" title="Zoom In"><i class="ri-zoom-in-line"></i></button>
+          <button id="btnReset" class="btn btn--ghost btn--icon" title="Reset"><i class="ri-restart-line"></i></button>
+          <button id="btnNextSeason" class="btn btn--ghost btn--icon" title="New Season"><i class="ri-add-circle-line"></i></button>
+          <button id="btnExportSeason" class="btn btn--ghost btn--icon" title="Export Season"><i class="ri-download-2-line"></i></button>
+          <button id="btnImportSeason" class="btn btn--ghost btn--icon" title="Import Season"><i class="ri-upload-2-line"></i></button>
+          <input id="seasonImportInput" class="hidden" type="file" accept="application/json,.json" />
+        </div>
+
+        <div class="board-wrap" id="boardWrap">
+          <div id="board" class="board">
+            <svg id="boardSvg" class="board__svg" viewBox="0 0 1280 980"></svg>
+            <div id="boardNodes" class="board__nodes"></div>
+
+            <div id="pawn" class="pawn">
+              <div class="pawn__glow"></div>
+              <img
+                id="pawnImg"
+                class="pawn__img"
+                src="./src/data/avatar.png"
+                onerror="this.src='https://api.dicebear.com/7.x/bottts/svg?seed=Pawtlet'"
+                alt="Player"
+              >
+            </div>
+
+            <div id="particles" class="particles-container"></div>
+            <div id="focusVignette" class="focus-vignette"></div>
+
+            <div id="directorBanner" class="director-banner hidden">
+              <div class="director-banner__inner">
+                <div id="directorBannerKicker" class="director-banner__kicker">SYSTEM</div>
+                <div id="directorBannerTitle" class="director-banner__title">READY</div>
+                <div id="directorBannerSubtitle" class="director-banner__subtitle"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DICE moved OUT of transformed #board to always stay centered on screen -->
+          <div id="diceContainer" class="dice-container hidden" aria-hidden="true">
+            <div id="dice3d" class="dice-3d">
+              <div class="face front">1</div>
+              <div class="face back">6</div>
+              <div class="face right">3</div>
+              <div class="face left">4</div>
+              <div class="face top">5</div>
+              <div class="face bottom">2</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="panel panel--info">
+          <div class="panel__head panel__head--info">
+            <div class="panel__head-main">
+              <span id="selectedStatus" class="status-badge">INFO</span>
+              <span id="selectedCellNumber" class="cell-id">#000</span>
+            </div>
+
+            <div class="panel__head-radar">
+              <div class="radar">
+                <canvas id="miniRadarCanvas" class="radar__canvas" width="108" height="72"></canvas>
+                <span class="radar__label">RADAR</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="game-card">
+            <div class="game-card__cover-wrap">
+              <img id="selectedCover" class="game-card__cover" src="" alt="" />
+              <div id="selectedCoverFallback" class="game-card__fallback">
+                <i class="ri-signal-wifi-off-fill"></i>
+                <span id="selectedCoverFallbackText">NO DATA</span>
+              </div>
+            </div>
+
+            <div class="game-info">
+              <h2 id="selectedTitle" class="game-title">SELECT NODE</h2>
+              <div class="game-meta">
+                <span id="selectedGenre"><i class="ri-price-tag-3-line"></i> —</span>
+                <span id="selectedHours"><i class="ri-time-line"></i> —</span>
+              </div>
+              <div id="selectedDescription" class="game-desc">—</div>
+              <div id="selectedTags" class="tags"></div>
+            </div>
+
+            <div class="game-effect">
+              <div class="effect-label">REWARD / PENALTY</div>
+              <div id="selectedEffect" class="effect-text">—</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel panel--task">
+          <div class="panel__head">
+            <h3>CURRENT OBJECTIVE</h3>
+          </div>
+          <div id="currentTask" class="task-box">
+            <span class="task-placeholder">AWAITING ORDERS...</span>
+          </div>
+        </section>
+
+        <section class="panel panel--log">
+          <div class="panel__head">
+            <h3>LOG</h3>
+          </div>
+          <div id="history" class="history-list"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div id="mobileSheetBackdrop" class="mobile-sheet-backdrop hidden"></div>
+  <section id="mobileSheet" class="mobile-sheet hidden" aria-hidden="true">
+    <div class="mobile-sheet__handle"></div>
+    <div class="mobile-sheet__head">
+      <div>
+        <div id="mobileSheetStatus" class="mobile-sheet__status">INFO</div>
+        <div id="mobileSheetCell" class="mobile-sheet__cell">#000</div>
+      </div>
+      <button id="mobileSheetClose" class="mobile-sheet__close" type="button">
+        <i class="ri-close-line"></i>
+      </button>
+    </div>
+
+    <div class="mobile-sheet__body">
+      <div id="mobileSheetTitle" class="mobile-sheet__title">SELECT NODE</div>
+      <div id="mobileSheetMeta" class="mobile-sheet__meta">—</div>
+      <div id="mobileSheetDesc" class="mobile-sheet__desc">—</div>
+      <div id="mobileSheetEffect" class="mobile-sheet__effect">—</div>
+      <div id="mobileSheetTask" class="mobile-sheet__task">—</div>
+    </div>
+  </section>
+
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal__head">
+        <h3 id="modalTitle">ALERT</h3>
+        <button id="modalClose" class="modal__close"><i class="ri-close-line"></i></button>
+      </div>
+      <div id="modalBody" class="modal__body"></div>
+      <div id="modalActions" class="modal__actions"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

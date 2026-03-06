@@ -1,0 +1,25 @@
+{
+  "mapName": "Neon Pawtlet",
+  "version": 2,
+  "board": { "width": 1280, "height": 980 },
+  "cellsTotal": 216,
+  "cellsPerZone": 36,
+  "events": {
+    "shop": 8,
+    "trap": 12,
+    "safe": 8,
+    "reroll": 8,
+    "back": 8,
+    "forward": 8,
+    "chat_vote": 4,
+    "random": 2
+  },
+  "zones": [
+    { "id": 1, "name": "Neon Entry", "theme": "#34e9ff", "origin": { "x": 44, "y": 44 }, "preferred": ["story", "puzzle", "short", "detective"] },
+    { "id": 2, "name": "Signal Archive", "theme": "#79f3ff", "origin": { "x": 452, "y": 74 }, "preferred": ["detective", "fmv", "puzzle", "story"] },
+    { "id": 3, "name": "Abyss Sector", "theme": "#8a66ff", "origin": { "x": 860, "y": 44 }, "preferred": ["horror", "atmospheric", "survival", "story"] },
+    { "id": 4, "name": "Chrome Gauntlet", "theme": "#ff49c5", "origin": { "x": 860, "y": 540 }, "preferred": ["action", "metroidvania", "hard", "roguelike", "platformer"] },
+    { "id": 5, "name": "Glitch Mind", "theme": "#ff7bd7", "origin": { "x": 452, "y": 572 }, "preferred": ["psychological", "weird", "puzzle", "story"] },
+    { "id": 6, "name": "Black Core", "theme": "#ffe66d", "origin": { "x": 44, "y": 540 }, "preferred": ["hard", "long", "bossCandidate", "horror", "action"] }
+  ]
+}
